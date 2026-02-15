@@ -1,17 +1,19 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
+import { NotFoundException } from '@nestjs/common';
 import { User } from './user.entity';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { Test, TestingModule } from '@nestjs/testing';
 import { LoginDto } from 'src/auth/dto/login.dto';
+import { RegisterDto } from 'src/auth/dto/register.dto';
 
 describe('UsersService', () => {
   let service: UsersService;
-
   const userRepo = {
     create: jest.fn(),
     save: jest.fn(),
     find: jest.fn(),
-    findOneBy: jest.fn(),
+    findOne: jest.fn(),
+    softDelete: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -29,12 +31,10 @@ describe('UsersService', () => {
     jest.clearAllMocks();
   });
 
-  describe('find user by user id', () => {});
-
   describe('create', () => {
     it('create user', async () => {
-      const dto: LoginDto = {
-        name: 'Seva',
+      const dto: RegisterDto = {
+        name: 'seva',
         email: 'seva@gmail.com',
         userPassword: 'pass',
         role: 'user',
@@ -52,7 +52,64 @@ describe('UsersService', () => {
     });
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  describe('findByEmail', () => {
+    it('found user by id', async () => {
+      const user = { id: '1', email: 'seva@gmail.com' };
+      userRepo.findOne.mockResolvedValue(user);
+
+      const result = await service.findByEmail('seva@gmail.com');
+
+      expect(result).toEqual(user);
+    });
+
+    it('user not found', async () => {
+      userRepo.findOne.mockResolvedValue(undefined);
+
+      await expect(service.findByEmail('sevaaaaaa@gmail.com')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('findById', () => {
+    it('found by user id', async () => {
+      const user = { id: '1', email: 'seva@gmail.com' };
+      userRepo.findOne.mockResolvedValue(user);
+
+      const result = await service.findById('1');
+
+      expect(result).toEqual(user);
+    });
+
+    it('should throw NotFoundException if user not found', async () => {
+      userRepo.findOne.mockResolvedValue(undefined);
+
+      await expect(service.findById('2')).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('findAll', () => {
+    it('All users', async () => {
+      const users = [{ id: '1' }, { id: '2' }];
+      userRepo.find.mockResolvedValue(users);
+
+      const result = await service.findAll();
+      expect(userRepo.find).toHaveBeenCalled();
+      expect(result).toEqual(users);
+    });
+  });
+
+  describe('remove', () => {
+    it('delete user', async () => {
+      userRepo.softDelete.mockResolvedValue({ affected: 1 });
+
+      await expect(service.remove('1')).resolves.toBeUndefined();
+    });
+
+    it('should throw if event not found', async () => {
+      userRepo.softDelete.mockResolvedValue({ affected: 0 });
+
+      await expect(service.remove('1')).rejects.toThrow(NotFoundException);
+    });
   });
 });

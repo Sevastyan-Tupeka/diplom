@@ -6,7 +6,7 @@ export class AdminGuard implements CanActivate {
     const req = context.switchToHttp().getRequest();
 
     const user = req.user;
-
+    console.log(user);
     if (user?.role === 'admin') {
       return true;
     }

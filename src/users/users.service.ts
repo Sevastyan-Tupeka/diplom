@@ -1,4 +1,4 @@
-import { Global, Injectable } from '@nestjs/common';
+import { Global, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
@@ -11,12 +11,24 @@ export class UsersService {
     private readonly usersRepo: Repository<User>,
   ) {}
 
-  async findByEmail(email: string) {
-    return this.usersRepo.findOne({ where: { email } });
+  async findById(id: string): Promise<User> {
+    const user = await this.usersRepo.findOne({ where: { id } });
+
+    if (!user) {
+      throw new NotFoundException(`User with Id "${id}" not found`);
+    }
+
+    return user;
   }
 
-  async findById(id: string) {
-    return this.usersRepo.findOne({ where: { id } });
+  async findByEmail(email: string): Promise<User> {
+    const user = await this.usersRepo.findOne({ where: { email } });
+
+    if (!user) {
+      throw new NotFoundException(`User with email "${email}" not found`);
+    }
+
+    return user;
   }
 
   async findAll() {
@@ -28,9 +40,11 @@ export class UsersService {
     return this.usersRepo.save(user);
   }
 
-  async remove(id: string) {
-    await this.usersRepo.softDelete(id);
+  async remove(id: string): Promise<void> {
+    const res = await this.usersRepo.softDelete({ id });
 
-    return { remove: true };
+    if (!res.affected) {
+      throw new NotFoundException('User not found');
+    }
   }
 }

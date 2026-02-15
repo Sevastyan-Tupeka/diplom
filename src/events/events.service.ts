@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Event } from './events.entity';
 import { CreateEventDto } from './dto/create-event.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -37,6 +41,10 @@ export class EventsService {
   }
 
   async create(dto: CreateEventDto) {
+    if (!dto.title || !dto.description || !dto.endDate) {
+      throw new BadRequestException(`Bad Request`);
+    }
+
     const event = this.eventRepo.create({
       title: dto.title,
       description: dto.description,

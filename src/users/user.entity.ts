@@ -1,6 +1,6 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { Event } from 'src/events/events.entity';
-import { Subscription } from 'src/subscriptions/subscriptions.entity';
+import { Column, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Event } from '../events/events.entity';
+import { Subscription } from '../subscriptions/subscriptions.entity';
 
 @Entity('users')
 export class User {
@@ -24,4 +24,7 @@ export class User {
 
   @OneToMany(() => Subscription, (s) => s.user)
   subscriptions: Subscription[];
+
+  @DeleteDateColumn()
+  deleteAt: Date
 }

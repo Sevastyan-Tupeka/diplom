@@ -1,5 +1,5 @@
-import { Event } from 'src/events/events.entity';
-import { User } from 'src/users/user.entity';
+import { Event } from '../events/events.entity';
+import { User } from '../users/user.entity';
 import {
   CreateDateColumn,
   DeleteDateColumn,

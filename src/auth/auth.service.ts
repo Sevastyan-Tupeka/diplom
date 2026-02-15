@@ -5,8 +5,7 @@ import {
 } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcrypt';
-import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
 
 @Injectable()
 export class AuthService {
@@ -25,8 +24,7 @@ export class AuthService {
       throw new NotFoundException('User not found');
     }
 
-    const passwordMatches = await bcrypt.compare(userPassword, user.password);
-    if (!passwordMatches) {
+    if (userPassword !== user.password) {
       throw new UnauthorizedException();
     }
 
@@ -37,7 +35,7 @@ export class AuthService {
     };
   }
 
-  async register(dto: LoginDto) {
+  async register(dto: RegisterDto) {
     const user = await this.usersService.create({
       email: dto.email,
       password: dto.userPassword,

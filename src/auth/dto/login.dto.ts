@@ -1,4 +1,4 @@
-import { IsEmail, IsOptional, IsString } from 'class-validator';
+import { IsEmail, IsString } from 'class-validator';
 
 export class LoginDto {
   @IsEmail()
@@ -6,10 +6,4 @@ export class LoginDto {
 
   @IsString()
   userPassword: string;
-
-  @IsString()
-  name: string;
-
-  @IsOptional()
-  role?: 'admin' | 'user';
 }
